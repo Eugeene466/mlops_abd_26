@@ -12,5 +12,19 @@ services:
       - model_data:/app/models
     restart: on-failure
 
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    environment:
+      - MODEL_PATH=/app/models/model.pkl
+    volumes:
+      - model_data:/app/models
+    ports:
+      - "8000:8000"
+    depends_on:
+      train:
+        condition: service_completed_successfully
+
 volumes:
   model_data:

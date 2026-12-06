@@ -225,3 +225,6 @@ __marimo__/
 # secretkey
 secretkeys.py
 data/
+
+artifacts/
+*.pkl

@@ -1,0 +1,16 @@
+services:
+  train:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - S3_BUCKET=${S3_BUCKET:-mlops26-course-bucket}
+      - S3_KEY=${S3_KEY:-prepared/listings.csv}
+    volumes:
+      - model_data:/app/models
+    restart: on-failure
+
+volumes:
+  model_data:

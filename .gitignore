@@ -228,3 +228,6 @@ data/
 
 artifacts/
 *.pkl
+
+# MLflow
+mlruns/

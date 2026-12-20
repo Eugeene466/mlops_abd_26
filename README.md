@@ -79,24 +79,40 @@ pip install -r requirements.txt
 
 ```
 .
-├── HW-1/                          # ноутбуки (пункты 1–3)
-│   ├── 01_read_data.ipynb         # чтение CSV из S3 + fallback
-│   ├── 02_ml_training.ipynb       # EDA, baseline, LinearRegression, GradientBoosting
-│   └── 03_ml_pipeline.ipynb       # Pipeline + ColumnTransformer + model.pkl
-├── docker/                        # Docker Batch (пункт 4)
+├── .github/
+│   └── workflows/
+│       └── tests.yml                  # CI: pytest на push/PR в main
+├── HW-1/                              # ДЗ1: ноутбуки (пункты 1–3)
+│   ├── 01_read_data.ipynb             # чтение CSV из S3 + fallback
+│   ├── 02_ml_training.ipynb           # EDA, baseline, LinearRegression, GradientBoosting
+│   └── 03_ml_pipeline.ipynb           # Pipeline + ColumnTransformer + model.pkl
+├── HW-2/                              # ДЗ2: MLflow, тесты, Streamlit
+│   ├── 03_mlflow.ipynb                # MLflow: 3 запуска, сравнение через search_runs()
+│   ├── app.py                         # Streamlit: анализ предсказаний (base vs new)
+│   ├── requirements.txt               # зависимости ДЗ2 (mlflow, streamlit, pytest, httpx, ...)
+│   ├── examples/
+│   │   ├── base_preds.csv             # пример CSV с предсказаниями (10 строк)
+│   │   └── new_preds.csv              # пример CSV с предсказаниями (10 строк)
+│   └── tests/
+│       ├── conftest.py                # фикстура small_df, MODEL_DIR, sys.path
+│       ├── test_data.py               # read_s3_csv (mock boto3)
+│       ├── test_pipeline.py           # Pipeline: predict count + save/load pickle
+│       └── test_api.py                # POST /predict, GET /health через TestClient
+├── docker/                            # ДЗ1: Docker Batch (пункт 4)
 │   ├── Dockerfile
 │   ├── requirements.txt
-│   └── train.py                   # обучение в контейнере, сохранение model.pkl
-├── api/                           # Docker API (пункт 5)
+│   └── train.py                       # обучение в контейнере, сохранение model.pkl
+├── api/                               # ДЗ1: Docker API (пункт 5)
+│   ├── __init__.py                    # пустой: для `from api.app import app` в тестах
 │   ├── Dockerfile
 │   ├── requirements.txt
-│   └── app.py                     # FastAPI: POST /predict, GET /health
-├── compose.yaml                   # сервисы train + api, volume model_data
-├── requirements.txt               # зависимости для ноутбуков
-├── secretkeys.example.py          # шаблон секретов (без реальных ключей)
-├── .env.example                   # шаблон .env (без реальных ключей)
-├── .gitignore
-├── data/                          # локальная копия CSV (в .gitignore)
+│   └── app.py                         # FastAPI: POST /predict, GET /health
+├── compose.yaml                       # сервисы train + api, volume model_data
+├── requirements.txt                   # зависимости ДЗ1 (корневой)
+├── secretkeys.example.py              # шаблон секретов (без реальных ключей)
+├── .env.example                       # шаблон .env (без реальных ключей)
+├── .gitignore                         # .venv, data, secretkeys.py, mlruns/, ...
+├── data/                              # локальная копия CSV (в .gitignore)
 └── README.md
 ```
 
@@ -133,3 +149,21 @@ curl -X POST http://localhost:8000/predict \
 ```
 
 Swagger UI: http://localhost:8000/docs
+
+Все тесты лежат в HW-2/tests/ и запускаются командой:
+pytest HW-2/tests -q
+
+### Streamlit
+
+Streamlit-приложение HW-2/app.py для анализа предсказаний.
+streamlit run HW-2/app.py
+
+Открыть http://localhost:8501, загрузить оба CSV из HW-2/examples/:
+base_preds.csv
+new_preds.csv
+
+После встаки двух csv файлов на экране будет показаны:
+число объектов в каждой выборке
+гистограмму распределения предсказаний
+таблицу статистик
+bar-чарт средних предсказаний по room_type

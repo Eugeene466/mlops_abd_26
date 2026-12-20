@@ -1,0 +1,12 @@
+boto3==1.42.97
+pandas==2.3.3
+scikit-learn==1.6.1
+numpy==2.0.2
+fastapi==0.115.0
+pydantic==2.9.2
+pytest==8.3.4
+mlflow==2.19.0
+streamlit==1.50.0
+packaging==24.2
+pyarrow==18.1.0
+protobuf==5.29.6
